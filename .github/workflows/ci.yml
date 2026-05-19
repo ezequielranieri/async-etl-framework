@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install ruff mypy pytest pytest-asyncio .
+        run: pip install ruff mypy pytest pytest-asyncio -e .
       - name: Lint
         run: ruff check src/
       - name: Type check

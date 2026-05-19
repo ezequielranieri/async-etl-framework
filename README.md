@@ -1,39 +1,88 @@
-# ETL Framework
+# async-etl-framework
 
-A robust, production-ready ETL framework built with clean architecture principles, designed for asynchronous data processing and high-performance transformations.
+A high-performance, asynchronous ETL (Extract, Transform, Load) framework designed for scalability, maintainability, and clean code architecture.
 
-## About Me
+## About the Author
 
-Hi, I'm Ezequiel Ranieri. I am a self-taught developer driven by a passion for building clean, efficient, and maintainable software. Everything I know has been acquired through dedicated study of books, technical documentation, and constant hands-on practice.
+**Ezequiel Ranieri**  
+- Email: [ez.ranieri@gmail.com](mailto:ez.ranieri@gmail.com)  
+- GitHub: [https://github.com/ezequielranieri](https://github.com/ezequielranieri)
 
-I am at the beginning of my professional career, and this project represents the engineering baselines I have set for myself. I focus on high-quality standards and strive to write code that is not only functional but also scalable and easy to read.
+I am a self-taught developer who has acquired my technical skills through dedicated study of books, videos, extensive technical documentation, and constant, intense hands-on practice. I am at the beginning of my professional career, and this project serves as a showcase of the engineering baselines I have established for myself. My focus is on writing high-quality, scalable code that adheres to industry standards.
 
-## Technical Overview
+## Why this project?
 
-This framework is built with a focus on modularity and performance:
+The core motivation behind this framework was to solve the challenges of building a highly scalable, non-blocking data ingestion system. By implementing Clean Architecture principles, I aimed to minimize technical debt while ensuring the system can absorb massive data inputs efficiently without crashing or blocking execution flow.
 
-- **Clean Architecture:** Separation of concerns between domain, application, and infrastructure layers.
-- **Async Concurrency:** Built on `asyncio` for non-blocking I/O operations, utilizing `asyncio.Semaphore` for rate-limiting.
-- **Efficient Transformations:** Leverages `polars` for fast, vector-based data processing.
-- **Database Operations:** Uses `SQLAlchemy 2.0` with asynchronous support for efficient bulk inserts.
-- **Logging:** Structured logging implemented via `structlog` for better observability.
-- **Quality Assurance:** Automated linting with `ruff` and strict type checking with `mypy`.
-- **Infrastructure:** Docker-ready with multi-stage builds and automated testing pipelines via GitHub Actions.
+## Features
 
-## Getting Started
+- **Strict Type Safety:** Fully annotated codebase with `mypy --strict` compliance.
+- **Async Networking:** Resilient extraction using `httpx` with `asyncio.Semaphore` for intelligent rate-limiting and exponential backoff.
+- **Vector Transformations:** High-performance data processing powered by `polars` (Rust-based).
+- **Efficient Loading:** Asynchronous bulk insertions with `SQLAlchemy 2.0`.
+- **Structured Logging:** Observability via JSON logs with `structlog`.
+- **Infrastructure Ready:** Docker multi-stage build and `docker-compose` for local environments.
+- **Automated QA:** Integrated CI/CD pipeline running `ruff`, `mypy`, and `pytest`.
 
-To set up the development environment, ensure you have Python 3.11+ installed.
+## Architecture Diagram
 
-### Installation
-```bash
-pip install .
+```mermaid
+graph TD
+    subgraph Domain ["Domain Layer"]
+        M[Models/Exceptions]
+    end
+    subgraph Application ["Application Layer"]
+        I[Interfaces]
+        P[Pipeline Orchestrator]
+    end
+    subgraph Infrastructure ["Infrastructure Layer"]
+        E[Extractor]
+        T[Transformer]
+        L[Loader]
+    end
+
+    E -->|RawPayload| P
+    P -->|RawPayload| T
+    T -->|ProcessedProduct| P
+    P -->|ProcessedProduct| L
+    I -.-> E & T & L
+    M -.-> P & I
 ```
 
-### Development Commands
+## Installation / Usage
+
+### Setup
+```bash
+# Create and activate virtual environment
+python -m venv .venv
+source .venv/bin/activate
+
+# Install in editable mode
+pip install -e .
+```
+
+### Quality Assurance
 - **Linting:** `ruff check src/`
 - **Type Checking:** `mypy src/`
-- **Running Tests:** `pytest tests/`
+- **Testing:** `pytest tests/`
 
-## Contact
-- **Email:** [ez.ranieri@gmail.com](mailto:ez.ranieri@gmail.com)
-- **GitHub:** [https://github.com/ezequielranieri](https://github.com/ezequielranieri)
+### Deployment
+```bash
+docker-compose up -d
+docker build -t async-etl .
+```
+
+## Security Considerations
+
+- **Secrets Management:** Environment variables are isolated; integration with `Pydantic Settings` is the recommended path for sensitive configurations.
+- **Connection Integrity:** Database sessions are wrapped in async context managers to prevent leaks.
+- **API Protection:** Explicit rate-limiting via semaphores ensures the service respects remote API constraints, preventing service blocks.
+
+## Performance Notes
+
+- **Polars vs. Pandas:** Polars was chosen for its Rust-powered memory model and lack of GIL bottlenecks, ensuring significant speed advantages in high-volume transformations.
+- **Async I/O:** The use of `httpx.AsyncClient` prevents IO blocking, allowing the system to handle thousands of concurrent requests without resource exhaustion.
+
+## Lessons Learned
+
+Building this framework was a profound learning experience. Managing asynchronous lifecycles in Python required careful attention to detail—specifically, ensuring that database sessions and API connections are cleanly closed. Aligning SQLAlchemy 2.0 async sessions with domain-driven contracts highlighted the importance of abstraction layers. Furthermore, maintaining `--strict` type checking while working independently taught me the immense value of a robust type system in catching bugs before execution.
