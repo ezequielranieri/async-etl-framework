@@ -86,3 +86,10 @@ docker build -t async-etl .
 ## Lessons Learned
 
 Building this framework was a profound learning experience. Managing asynchronous lifecycles in Python required careful attention to detail—specifically, ensuring that database sessions and API connections are cleanly closed. Aligning SQLAlchemy 2.0 async sessions with domain-driven contracts highlighted the importance of abstraction layers. Furthermore, maintaining `--strict` type checking while working independently taught me the immense value of a robust type system in catching bugs before execution.
+
+## Future Roadmap
+
+- **Resource Optimization:** Implement a Dependency Injection container to manage global lifespans for httpx.AsyncClient and SQLAlchemy's async engine pool.*
+- **Advanced Transformations:** Expand PolarsTransformer capabilities to include multi-source schema validation and data enrichment joins.*
+- **Production Docker Hardening:** Refactor the current deployment flow using multi-stage builds and non-root user execution for enhanced container security.*
+
